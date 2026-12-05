@@ -8,6 +8,7 @@ from src.eda_visuals import generate_eda_artifacts
 from src.ml_models import run_ml_and_predictive_maintenance
 from src.recommendation_engine import export_part4_real_households
 from src.pitch_deck_pdf import build_five_slide_pdf
+from src.pitch_deck_pptx import build_five_slide_pptx
 
 
 def main():
@@ -39,9 +40,11 @@ def main():
     p4_df = export_part4_real_households(area_df)
     print(f"  -> Exported {len(p4_df)} evaluated options across 4 real Whitefield households")
 
-    print("[Phase 11] Building exact 5-slide competition PDF deck...")
+    print("[Phase 11] Building exact 5-slide competition PDF & PPTX decks...")
     pdf_path = build_five_slide_pdf(master_df, ml_out["call_list"], area_df, ml_out)
+    pptx_path = build_five_slide_pptx()
     print(f"  -> Saved 5-slide PDF: {pdf_path}")
+    print(f"  -> Saved 5-slide PPTX: {pptx_path}")
     print(f"\nDONE in {time.time() - t0:.1f}s.")
 
 
