@@ -1,5 +1,6 @@
 """Suryavolt Power Systems — Silent Fleet Command Center (Polished Sidebar UI)."""
 
+import base64
 import os
 import sys
 
@@ -23,21 +24,98 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+
+def _logo_b64() -> str:
+    if not os.path.exists(LOGO_PATH):
+        return ""
+    with open(LOGO_PATH, "rb") as f:
+        return base64.b64encode(f.read()).decode("ascii")
+
+
+LOGO_B64 = _logo_b64()
+
 # --- Clean Modern Styling ---
 st.markdown(
     """
     <style>
     .stApp { background-color: #f6f8fc; }
+
+    /* Sidebar structure: fixed clean width so KPIs never truncate & bottom button stays visible */
     section[data-testid="stSidebar"] {
         background-color: #ffffff;
         border-right: 1px solid #e2e8f0;
+        width: 260px !important;
+        min-width: 260px !important;
+        max-width: 260px !important;
     }
+    section[data-testid="stSidebar"] > div:first-child {
+        padding-top: 0.35rem;
+    }
+    .sv-sidebar-logo {
+        position: sticky;
+        top: 0;
+        z-index: 999;
+        background: #ffffff;
+        padding: 4px 6px 10px 6px;
+        margin-bottom: 10px;
+        border-bottom: 2px solid #f59e0b;
+        text-align: center;
+    }
+    .sv-sidebar-logo img {
+        width: 100%;
+        max-width: 185px;
+        height: auto;
+        pointer-events: none;
+        user-select: none;
+        display: block;
+        margin: 0 auto;
+    }
+
+    /* Sleek sidebar navigation buttons (no emojis, crisp states) */
     section[data-testid="stSidebar"] .stButton > button {
         justify-content: flex-start;
+        text-align: left;
         border-radius: 8px;
         font-weight: 600;
-        padding: 0.5rem 0.85rem;
+        font-size: 13.5px;
+        padding: 0.42rem 0.85rem;
+        transition: all 0.15s ease;
+        border: 1px solid transparent;
     }
+    section[data-testid="stSidebar"] .stButton > button[kind="secondary"] {
+        background-color: #f8fafc;
+        color: #1e293b;
+        border-color: #e2e8f0;
+    }
+    section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {
+        background-color: #eef4ff;
+        color: #0a2240;
+        border-color: #cbd5e1;
+    }
+    section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
+        background-color: #0a2240;
+        color: #ffffff;
+        border-color: #0a2240;
+        border-left: 4px solid #f59e0b;
+        box-shadow: 0 3px 10px rgba(10,34,64,0.16);
+    }
+
+    /* Compact visible Question sub-buttons */
+    .sv-q-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        margin: 8px 0 4px 4px;
+    }
+
+    .sv-sidebar-bottom {
+        margin-top: 14px;
+        padding-top: 10px;
+        border-top: 1px solid #e2e8f0;
+    }
+
     .sv-header {
         background: #ffffff;
         border: 1px solid #e2e8f0;
@@ -83,11 +161,6 @@ st.markdown(
     }
     .q-box h3 { margin: 0 0 6px; color: #0a2240; font-size: 17px; }
     .q-box p { margin: 0; color: #334155; font-size: 14px; }
-    .sidebar-bottom {
-        margin-top: 60px;
-        padding-top: 12px;
-        border-top: 1px solid #e2e8f0;
-    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -142,45 +215,70 @@ def _style_priority_rows(df: pd.DataFrame):
 master, call_df, areas, bench, xai, audit, p4_df = load_outputs()
 call_df["plain_problem"] = call_df.apply(plain_problem, axis=1)
 
-# --- Clean Button-Based Sidebar Navigation (Zero Radio State Desync) ---
+# --- Session State ---
 if "nav_page" not in st.session_state:
     st.session_state["nav_page"] = "Dashboard"
+if "q_choice" not in st.session_state:
+    st.session_state["q_choice"] = "1"
 
 
 def set_page(p_name: str):
     st.session_state["nav_page"] = p_name
 
 
+def set_question(q_num: str):
+    st.session_state["nav_page"] = "Questions"
+    st.session_state["q_choice"] = q_num
+
+
 MAIN_PAGES = [
-    ("Dashboard", "📊 Dashboard"),
-    ("Who to Call This Week", "📞 Who to Call This Week"),
-    ("Where & What to Sell", "🗺️ Where & What to Sell"),
-    ("Customer Buying Guide", "🛒 Customer Buying Guide"),
-    ("Questions", "❓ Questions"),
+    "Dashboard",
+    "Who to Call This Week",
+    "Where & What to Sell",
+    "Customer Buying Guide",
+    "Questions",
 ]
 
 with st.sidebar:
-    if os.path.exists(LOGO_PATH):
-        st.image(LOGO_PATH, use_container_width=True)
-    st.markdown("---")
+    # Static, non-interactive sticky Suryavolt logo
+    if LOGO_B64:
+        st.markdown(
+            f'<div class="sv-sidebar-logo"><img src="data:image/png;base64,{LOGO_B64}" alt="Suryavolt Power Systems" /></div>',
+            unsafe_allow_html=True,
+        )
 
-    for key, label in MAIN_PAGES:
+    for key in MAIN_PAGES:
         btn_type = "primary" if st.session_state["nav_page"] == key else "secondary"
-        if st.button(label, key=f"nav_{key}", type=btn_type, use_container_width=True):
+        if st.button(key, key=f"nav_{key}", type=btn_type, use_container_width=True):
             set_page(key)
             st.rerun()
 
-    q_choice = None
-    if st.session_state["nav_page"] == "Questions":
-        q_choice = st.selectbox("Select Question", ["1", "2", "3", "4"], format_func=lambda x: f"Question {x}")
+    # Visible Question 1, 2, 3, 4 buttons (no dropdown!)
+    st.markdown('<div class="sv-q-label">Quick Jump — Questions</div>', unsafe_allow_html=True)
+    q_cols1 = st.columns(2, gap="small")
+    q_cols2 = st.columns(2, gap="small")
+    q_btns = [
+        (q_cols1[0], "1", "Question 1"),
+        (q_cols1[1], "2", "Question 2"),
+        (q_cols2[0], "3", "Question 3"),
+        (q_cols2[1], "4", "Question 4"),
+    ]
+    for col, qid, qlabel in q_btns:
+        is_q_active = st.session_state["nav_page"] == "Questions" and st.session_state["q_choice"] == qid
+        with col:
+            if st.button(qlabel, key=f"qbtn_{qid}", type="primary" if is_q_active else "secondary", use_container_width=True):
+                set_question(qid)
+                st.rerun()
 
-    st.markdown('<div class="sidebar-bottom"></div>', unsafe_allow_html=True)
+    # Bottom-left corner: Technical & AI Details
+    st.markdown('<div class="sv-sidebar-bottom"></div>', unsafe_allow_html=True)
     tech_type = "primary" if st.session_state["nav_page"] == "Technical & AI Details" else "secondary"
-    if st.button("⚙️ Technical & AI Details", key="nav_tech", type=tech_type, use_container_width=True):
+    if st.button("Technical & AI Details", key="nav_tech", type=tech_type, use_container_width=True):
         set_page("Technical & AI Details")
         st.rerun()
 
 page = st.session_state["nav_page"]
+q_choice = st.session_state["q_choice"]
 
 # --- Unified Full-Width Top Header ---
 st.markdown(
@@ -226,7 +324,7 @@ if page == "Dashboard":
             orientation="h",
             color="market_tier",
             hover_data=["outages_yr", "med_out_min", "e05_yr"],
-            labels={"outage_hrs_yr": "Outage Hours / Year", "area": "", "market_tier": "Zone"},
+            labels={"outage_hrs_yr": "Outage Hrs / Yr", "area": "", "market_tier": "Zone"},
             title="Annual Power-Cut Hours by Area",
         )
         fig_area.update_layout(height=380, margin=dict(l=10, r=10, t=42, b=30), legend=dict(orientation="h", y=-0.32))
@@ -248,7 +346,7 @@ if page == "Dashboard":
         )
         fig_lfp.add_hline(y=50, line_dash="dash", line_color="#dc2626", annotation_text="50 mV Warning")
         fig_lfp.add_vline(x=88, line_dash="dash", line_color="#dc2626", annotation_text="88% Critical")
-        fig_lfp.update_layout(height=350, margin=dict(l=10, r=10, t=42, b=10))
+        fig_lfp.update_layout(height=370, margin=dict(l=10, r=10, t=42, b=20))
         st.plotly_chart(fig_lfp, use_container_width=True)
 
     with g4:
@@ -407,7 +505,6 @@ elif page == "Customer Buying Guide":
         rec = recommend_system(area_in, bill_in, budget_in, roof_in, peak_in, ex_in, area_df=areas)
         st.success(f"**Recommendation:** {rec['headline_recommendation']}  ·  Est. use ≈ **{rec['estimated_kwh_mo']:.0f} units/mo** · Critical load **{peak_in:,} W**")
 
-        # Render 2x2 grid so cards never wrap mid-word!
         opts = rec["options"]
         for row_start in range(0, len(opts), 2):
             row_opts = opts[row_start : row_start + 2]
@@ -444,9 +541,23 @@ elif page == "Customer Buying Guide":
         )
 
 # ==============================================================================
-# PAGE 5: QUESTIONS (Dropdown 1, 2, 3, 4 — Concise Proof + Solution)
+# PAGE 5: QUESTIONS (Visible Option Buttons 1, 2, 3, 4 — Concise Proof + Solution)
 # ==============================================================================
 elif page == "Questions":
+    # Also show visible Question 1-4 buttons across the top of the Questions page
+    top_q_cols = st.columns(4, gap="small")
+    q_labels = {
+        "1": "Q1 · Failing Homes",
+        "2": "Q2 · Bengaluru Areas",
+        "3": "Q3 · Complaints",
+        "4": "Q4 · What to Buy",
+    }
+    for col, qid in zip(top_q_cols, ["1", "2", "3", "4"]):
+        with col:
+            if st.button(q_labels[qid], key=f"topq_{qid}", type="primary" if q_choice == qid else "secondary", use_container_width=True):
+                set_question(qid)
+                st.rerun()
+
     if q_choice == "1":
         st.markdown('<div class="q-box"><h3>Q1: Who is about to fail before they call—and why do identical batteries die at 14 months vs 5 years?</h3><p><b>Answer:</b> Heavy appliances silently overheat batteries (33–34°C), while lithium packs spike past 50 mV imbalance weeks before an E04 lockout.</p></div>', unsafe_allow_html=True)
         c1, c2 = st.columns(2)
@@ -468,9 +579,10 @@ elif page == "Questions":
     elif q_choice == "2":
         st.markdown('<div class="q-box"><h3>Q2: Is Bengaluru one market—and why do we push 3,750 VA units where power goes out for 9 minutes?</h3><p><b>Answer:</b> Bengaluru has 3 distinct grids (81–84% neighbor outage sync), yet 9 flagship 3,750+ VA units were oversold into short-blink neighborhoods.</p></div>', unsafe_allow_html=True)
         ap2 = areas.copy()
-        ap2["label"] = np.where(ap2["area"].isin({"Peenya Industrial Area", "Whitefield", "Indiranagar", "Koramangala", "Jayanagar"}), ap2["area"], "")
+        ap2["label"] = ap2["area"].map({"Peenya Industrial Area": "Peenya", "Whitefield": "Whitefield", "Indiranagar": "Indiranagar", "Koramangala": "Koramangala"}).fillna("")
         fig_q2 = px.scatter(ap2, x="pct_out_le10m", y="outage_hrs_yr", size=ap2["n_3750plus"] + 1, color="market_tier", hover_name="area", text="label", title="Proof: 3,750+ VA Sales vs Short-Blink Areas")
         fig_q2.update_traces(textposition="top center", textfont_size=10)
+        fig_q2.update_xaxes(range=[5, 98])
         st.plotly_chart(fig_q2, use_container_width=True)
         st.success("**Solution:** Allocate **55% of budget** to **Peenya (178h/yr)**, **Whitefield (124h/yr)** & **E-City (84h/yr)**; shift **Indiranagar (3.2h/yr, 5-min median)**, **Jayanagar**, **Koramangala** & **Sarjapur** to **Grid-Tie Solar (`Helios GT`)**.")
 
