@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/png" href="assets/suryavolt_logo.png" />
+<title>Suryavolt — Honest Buying Guide</title>
+<style>
+  :root {
+    --navy: #0a2240;
+    --orange: #f59e0b;
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --ink: #162238;
+    --muted: #5a677d;
+    --border: #e1e8f2;
+    --good: #0e7c47;
+    --good-bg: #e7f6ee;
+    --warn: #b25e09;
+    --warn-bg: #fff4e5;
+    --bad: #c0262d;
+    --bad-bg: #fdecec;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  header {
+    background: #ffffff;
+    border-bottom: 3px solid var(--orange);
+    padding: 12px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .brand-left { display: flex; align-items: center; gap: 16px; }
+  .brand-left img { height: 52px; width: auto; }
+  .brand-title h1 { margin: 0; font-size: 20px; color: var(--navy); }
+  .brand-title p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .badge-pill {
+    background: #eef4ff; color: var(--navy); font-size: 12px; font-weight: 700;
+    padding: 6px 12px; border-radius: 999px; border: 1px solid #d4e2fc;
+  }
+  .wrap { max-width: 1180px; margin: 20px auto; padding: 0 18px 40px; }
+
+  .presets {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; margin-bottom: 18px;
+  }
+  .presets-title { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .preset-btn {
+    border: 1px solid #cbd7ea; background: #f8fafd; color: var(--navy);
+    padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: 0.15s;
+  }
+  .preset-btn:hover { border-color: var(--navy); background: #eef4ff; }
+  .preset-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+  .grid { display: grid; grid-template-columns: 330px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+  }
+  .step-h {
+    font-size: 14px; font-weight: 800; color: var(--navy);
+    margin: 0 0 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .step-num {
+    width: 22px; height: 22px; border-radius: 50%; background: var(--orange);
+    color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center;
+  }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+  select, input[type="number"] {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px;
+    font-size: 14px; color: var(--ink); background: #fff;
+  }
+  .checks { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 6px; }
+  .check-item {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; padding: 6px 9px; border: 1px solid var(--border); border-radius: 7px; cursor: pointer;
+  }
+  .check-item input { margin-right: 8px; }
+  .area-pill {
+    margin-top: 10px; padding: 9px 11px; border-radius: 8px;
+    background: #fffbeb; font-size: 12.5px; border: 1px solid #fde68a; color: #78350f;
+  }
+
+  .banner {
+    padding: 14px 18px; border-radius: 12px; margin-bottom: 14px;
+    border-left: 5px solid var(--navy); background: var(--card); border-top: 1px solid var(--border);
+    border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  }
+  .banner strong { color: var(--navy); }
+  .cards-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;
+  }
+  .opt-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .opt-card.rec { border: 2px solid var(--good); box-shadow: 0 6px 18px rgba(14,124,71,0.10); }
+  .tag {
+    display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px;
+    border-radius: 999px; margin-bottom: 8px;
+  }
+  .tag-good { background: var(--good-bg); color: var(--good); }
+  .tag-warn { background: var(--warn-bg); color: var(--warn); }
+  .tag-bad { background: var(--bad-bg); color: var(--bad); }
+  .tag-neutral { background: #eef1f6; color: var(--muted); }
+  .opt-card h3 { margin: 2px 0 6px; font-size: 15px; color: var(--navy); }
+  .price-big { font-size: 24px; font-weight: 800; color: var(--navy); }
+  .sub-note { font-size: 12px; color: var(--muted); margin-bottom: 10px; min-height: 18px; }
+  .metric-box {
+    background: #f8fafd; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px;
+  }
+  .kv { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+  .kv + .kv { border-top: 1px dashed var(--border); }
+  .plain-msg { font-size: 13px; color: var(--ink); margin-top: 4px; }
+
+  details.tech-box {
+    margin-top: 18px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px; font-size: 13px; color: var(--muted);
+  }
+  details.tech-box summary {
+    font-weight: 700; color: var(--navy); cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand-left">
+    <img src="assets/suryavolt_logo.png" alt="Suryavolt Power Systems" />
+    <div class="brand-title">
+      <h1>Honest Buying Guide — "So What Should I Buy?"</h1>
+      <p>Simple, honest answers in Rupees &amp; Months — including when to buy nothing new.</p>
+    </div>
+  </div>
+  <span class="badge-pill">Backed by 1 Year of Real Bengaluru Home Data</span>
+</header>
+
+<div class="wrap">
+  <div class="grid">
+    <div class="card">
+      <div class="step-h"><span class="step-num">1</span> Tell Us About Your Home</div>
+      <label>Which part of Bengaluru?</label>
+      <select id="area" onchange="recalc()"></select>
+      <div id="areaInfo" class="area-pill"></div>
+
+      <label>Monthly BESCOM Electricity Bill (₹)</label>
+      <input type="number" id="bill" value="2146" min="500" step="50" onchange="recalc()" oninput="recalc()" />
+
+      <label>Maximum Budget You Want to Spend (₹)</label>
+      <input type="number" id="budget" value="120000" min="0" step="5000" onchange="recalc()" oninput="recalc()" />
+
+      <label>Sunny Roof Space Available (0 = Apartment / No Roof)</label>
+      <select id="roof" onchange="recalc()">
+        <option value="0">0 kW (No roof access)</option>
+        <option value="1">Small roof (1 kW · ~100 sq ft)</option>
+        <option value="2" selected>Medium roof (2 kW · ~200 sq ft)</option>
+        <option value="3">Large roof (3 kW · ~300 sq ft)</option>
+        <option value="5">Very large roof (5 kW · ~500 sq ft)</option>
+      </select>
+
+      <label>What Do You Already Own?</label>
+      <select id="existing" onchange="recalc()">
+        <option value="none">Nothing yet</option>
+        <option value="small_ups">Small Inverter + 1 Battery</option>
+        <option value="mid_ups_24v">Medium Inverter + 2 Batteries</option>
+        <option value="hybrid_50ah">Solar Inverter + 4 kW Panels + Small Battery</option>
+      </select>
+
+      <div class="step-h" style="margin-top:16px;"><span class="step-num">2</span> What Must Stay On During a Power Cut?</div>
+      <div class="checks">
+        <label class="check-item"><span><input type="checkbox" class="app" value="250" checked onchange="recalc()">Lights, Fans &amp; Wi-Fi</span><span>Basic</span></label>
+        <label class="check-item"><span><input type="checkbox" class="app" value="250" checked onchange="recalc()">Work-from-Home Laptop</span><span>Light</span></label>
+        <label class="check-item"><span><input type="checkbox" class="app" value="200" checked onchange="recalc()">Fridge &amp; TV</span><span>Light</span></label>
+        <label class="check-item"><span><input type="checkbox" class="app" value="1100" onchange="recalc()">1 AC or Kitchen Heavy Use</span><span>Heavy</span></label>
+        <label class="check-item"><span><input type="checkbox" class="app" value="1200" onchange="recalc()">2nd AC / Geyser / Pump</span><span>Very Heavy</span></label>
+      </div>
+    </div>
+
+    <div>
+      <div id="summaryBanner" class="banner"></div>
+      <div id="cards" class="cards-grid"></div>
+    </div>
+  </div>
+
+  <details class="tech-box">
+    <summary>Full Tariff, Subsidy &amp; Engineering Details (Click to Expand)</summary>
+    <ul>
+      <li><strong>BESCOM Domestic Tariff (KERC FY 2025–27):</strong> Flat energy rate ₹5.80/unit + 9% Electricity Duty + ₹0.36/unit P&amp;G surcharge = <strong>₹6.68/unit</strong>; Fixed charge ₹150/kW/month + 9% duty = <strong>₹490.50/month</strong> (3 kW sanctioned load). Homes using &gt;200 units/month are outside Gruha Jyothi free units.</li>
+      <li><strong>PM Surya Ghar Government Subsidy:</strong> ₹30,000 for 1 kW, ₹60,000 for 2 kW, ₹78,000 for 3 kW or larger. Applies to grid-connected net-metered solar (<code>Helios GT</code>); non-exporting hybrid setups are modeled without subsidy.</li>
+      <li><strong>BESCOM Surplus Export Credit:</strong> ₹2.25/unit (midpoint of KERC ₹1.96–₹2.58/unit subsidized export slab).</li>
+      <li><strong>Real Fleet Calibration:</strong> Area power-cut data from all 54 Suryavolt homes (May 2025–Apr 2026); Whitefield solar generation calibrated to <code>3.95 units/kW/day</code> from uncurtailed unit <code>SV-0042</code>; prices from Suryavolt <code>catalogue.csv</code> (GST included).</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+const AREAS = {
+  "Whitefield":              { outages: 224, hrs: 124, medMin: 25, p90Min: 61, yieldKwhKwp: 3.95, note: "Frequent power cuts (~224 times/yr, ~124 hrs total) and voltage swings." },
+  "Peenya Industrial Area":  { outages: 271, hrs: 178, medMin: 30, p90Min: 81, yieldKwhKwp: 3.90, note: "Heaviest power cuts in Bengaluru (~178 hrs/yr, up to 5 hrs at a stretch)." },
+  "Electronic City Phase 1": { outages: 164, hrs: 84,  medMin: 24, p90Min: 60, yieldKwhKwp: 3.95, note: "Frequent power cuts (~164 times/yr). Avoid tiny batteries." },
+  "Kadugodi":                { outages: 88,  hrs: 52,  medMin: 28, p90Min: 68, yieldKwhKwp: 4.07, note: "Moderate-to-long cuts up to ~3 hrs." },
+  "Kengeri":                 { outages: 68,  hrs: 41,  medMin: 29, p90Min: 76, yieldKwhKwp: 3.95, note: "Fewer cuts, but longer duration (~30 min typical) + voltage dips." },
+  "Yelahanka":               { outages: 71,  hrs: 38,  medMin: 23, p90Min: 67, yieldKwhKwp: 3.95, note: "Moderate cuts; strong fit for solar + standard backup." },
+  "BTM Layout":              { outages: 97,  hrs: 26,  medMin: 11, p90Min: 31, yieldKwhKwp: 4.22, note: "Mostly short ~10 min blinks — no need for oversized backup." },
+  "Marathahalli":            { outages: 90,  hrs: 22,  medMin: 12, p90Min: 26, yieldKwhKwp: 3.79, note: "Short cuts (~12 min), high AC usage." },
+  "Koramangala":             { outages: 81,  hrs: 19,  medMin: 10, p90Min: 28, yieldKwhKwp: 4.26, note: "Short cuts only (never over 1 hr). Focus on bill savings, not huge batteries." },
+  "Sarjapur Road":           { outages: 75,  hrs: 14,  medMin: 10, p90Min: 21, yieldKwhKwp: 4.00, note: "Very short cuts (~10 min). Focus on solar bill savings." },
+  "Jayanagar":               { outages: 58,  hrs: 10,  medMin: 10, p90Min: 17, yieldKwhKwp: 4.23, note: "Very steady power (~10 hrs/yr total). Best for Grid-Tie Solar." },
+  "Indiranagar":             { outages: 25,  hrs: 3,   medMin: 5,  p90Min: 14, yieldKwhKwp: 4.03, note: "Almost zero cuts (~3 hrs/yr total). Do NOT overpay for giant backup!" }
+};
+
+const PRESETS = {
+  "SV-0011": {
+    area: "Whitefield", bill: 2146, budget: 120000, roof: "2", existing: "small_ups",
+    checks: [true, true, true, true, false],
+    story: "Home 1 (SV-0011): Their small inverter is overloaded 448 hrs/yr and overheating the battery."
+  },
+  "SV-0009": {
+    area: "Whitefield", bill: 2128, budget: 80000, roof: "2", existing: "small_ups",
+    checks: [true, true, true, false, false],
+    story: "Home 2 (SV-0009): Their existing inverter works fine! They only want a lower electricity bill."
+  },
+  "SV-0025": {
+    area: "Whitefield", bill: 2436, budget: 100000, roof: "2", existing: "mid_ups_24v",
+    checks: [true, true, true, true, false],
+    story: "Home 3 (SV-0025): Inverter trips when AC runs (3,355 trips/yr), though their 2 batteries are still healthy."
+  },
+  "SV-0019": {
+    area: "Whitefield", bill: 1688, budget: 60000, roof: "0", existing: "hybrid_50ah",
+    checks: [true, true, true, true, false],
+    story: "Home 4 (SV-0019): Already has 4 kW solar panels, but tiny battery fills by 9:42 AM and dies during evening cuts."
+  }
+};
+
+const RATE = 6.682, FIXED = 490.5, EXP_RATE = 2.25;
+const areaSel = document.getElementById("area");
+Object.keys(AREAS).forEach(a => {
+  const o = document.createElement("option"); o.value = a; o.textContent = a; areaSel.appendChild(o);
+});
+areaSel.value = "Whitefield";
+let activeStory = "Enter your home electricity bill, roof space, and power-cut appliances to compare honest options in ₹ and months.";
+
+function loadPreset(id, btn) {
+  document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  const p = PRESETS[id];
+  document.getElementById("area").value = p.area;
+  document.getElementById("bill").value = p.bill;
+  document.getElementById("budget").value = p.budget;
+  document.getElementById("roof").value = p.roof;
+  document.getElementById("existing").value = p.existing;
+  const boxes = document.querySelectorAll(".app");
+  p.checks.forEach((v, i) => boxes[i].checked = v);
+  activeStory = p.story;
+  recalc();
+}
+
+function pmsSubsidy(kwp) {
+  if (kwp <= 0) return 0;
+  if (kwp <= 2) return Math.round(kwp * 30000);
+  return 78000;
+}
+
+function pickUps(reqW) {
+  if (reqW <= 880) return { name: "Aria Pro 1100 + 1 Battery", price: 23200, invOnly: 8700, w: 880, v: 12 };
+  if (reqW <= 1800) return { name: "Aria Pro 2250 + 2 Batteries", price: 46500, invOnly: 17500, w: 1800, v: 24 };
+  return { name: "Aria Connect 3750 + 4 Batteries", price: 92000, invOnly: 34000, w: 3000, v: 48 };
+}
+
+function recalc() {
+  const areaName = document.getElementById("area").value;
+  const A = AREAS[areaName];
+  document.getElementById("areaInfo").innerHTML =
+    `<strong>${areaName}:</strong> ${A.note}`;
+
+  const bill = Math.max(500, Number(document.getElementById("bill").value) || 0);
+  const kwhMo = Math.max(0, (bill - FIXED) / RATE);
+  const budget = Number(document.getElementById("budget").value) || 0;
+  const roof = Number(document.getElementById("roof").value) || 0;
+  const existing = document.getElementById("existing").value;
+
+  let reqW = 0;
+  document.querySelectorAll(".app:checked").forEach(c => reqW += Number(c.value));
+
+  document.getElementById("summaryBanner").innerHTML =
+    `<strong>What We See:</strong> ${activeStory}<br>
+     <span style="color:var(--muted);font-size:13px">Power use ≈ <strong>${kwhMo.toFixed(0)} units/mo</strong> · Needs <strong>${reqW.toLocaleString()} W</strong> during power cuts in <strong>${areaName}</strong>.</span>`;
+
+  const options = [];
+  if (existing === "hybrid_50ah") {
+    options.push({
+      title: "Option 0: Buy Nothing New",
+      tag: ["Not Recommended", "tag-bad"],
+      gross: 0, sub: 0, newBill: bill,
+      plain: "Keep your small battery. Solar keeps going to waste after 10 AM and evening blackouts continue."
+    });
+    const sav = Math.round(Math.min(kwhMo * 0.25, 55) * RATE);
+    options.push({
+      title: "Option 1: Add One 48V 50Ah Battery",
+      tag: ["Best Fix", "tag-good"], rec: true,
+      gross: 54000, sub: 0, newBill: Math.max(FIXED, bill - sav),
+      plain: "Stops evening blackouts completely and saves ~₹" + sav + "/mo on your bill (bought for reliable backup, not quick payback)."
+    });
+    const sav2 = Math.round(Math.min(kwhMo * 0.45, 105) * RATE);
+    options.push({
+      title: "Option 2: Add Larger 48V 100Ah Battery",
+      tag: ["Extra Backup", "tag-neutral"],
+      gross: 98000, sub: 0, newBill: Math.max(FIXED, bill - sav2),
+      plain: "Gives multi-hour whole-home backup and saves ~₹" + sav2 + "/mo, at nearly double the cost."
+    });
+  } else {
+    const overloaded = (existing === "small_ups" && reqW > 880) || (existing === "mid_ups_24v" && reqW > 1040);
+    options.push({
+      title: "Option 0: Buy Nothing New",
+      tag: overloaded ? ["Unsafe — Overloading", "tag-bad"] : ["Keep As-Is", "tag-neutral"],
+      gross: 0, sub: 0, newBill: bill,
+      plain: overloaded
+        ? "Your current inverter is too small for your appliances — it will keep tripping or burn out the battery early."
+        : "Your current setup is safe. If budget is tight, buying nothing new is completely okay."
+    });
+
+    const ups = pickUps(reqW);
+    let fixCost = ups.price, fixLabel = ups.name;
+    if (existing === "mid_ups_24v" && ups.v === 24) {
+      fixCost = ups.invOnly;
+      fixLabel = "Aria Pro 2250 Inverter Only (keep your 2 healthy batteries)";
+    }
+    options.push({
+      title: "Option 1: Fix Power Backup Only",
+      tag: [roof === 0 ? "Best Choice (No Roof)" : "Stops Trips (₹0 Bill Savings)", roof === 0 ? "tag-good" : "tag-neutral"],
+      rec: roof === 0,
+      gross: fixCost, sub: 0, newBill: bill,
+      plain: `${fixLabel}. Fixes power cuts and tripping right away, but your electricity bill stays the same.`
+    });
+
+    if (roof > 0) {
+      const pvMo = roof * A.yieldKwhKwp * 30;
+      const gtPrice = roof <= 3 ? 42000 : 62000;
+      const gtName = roof <= 3 ? "Helios GT 3K" : "Helios GT 5K";
+      const sub = pmsSubsidy(roof);
+      const needUps = existing === "none" || overloaded;
+      const gtGross = gtPrice + roof * 42000 + (needUps ? fixCost : 0);
+      const effPv = pvMo * (1 - A.hrs / 8760);
+      const netKwh = kwhMo - effPv;
+      const gtBill = Math.round(netKwh >= 0 ? (FIXED + netKwh * RATE) : Math.max(0, FIXED + netKwh * EXP_RATE));
+      options.push({
+        title: "Option 2: Grid-Tie Solar + Backup",
+        tag: ["Best Value & Fastest Payback", "tag-good"], rec: true,
+        gross: gtGross, sub: sub, newBill: gtBill,
+        plain: `${gtName} + ${roof} kW panels (${needUps ? fixLabel : "keep your existing UPS"}). Govt subsidy pays ₹${sub.toLocaleString()}!`
+      });
+
+      const hybPrice = reqW <= 1440 ? 23500 : (reqW <= 2200 ? 33000 : 44000);
+      const batPrice = reqW <= 2200 ? 52000 : 98000;
+      const batKwh = reqW <= 2200 ? 2.43 : 4.86;
+      const hybGross = hybPrice + batPrice + roof * 42000;
+      const usedSolar = Math.min(kwhMo * 0.85, Math.min(pvMo, kwhMo * 0.35 + batKwh * 28));
+      const hybBill = Math.round(FIXED + Math.max(0, kwhMo - usedSolar) * RATE);
+      options.push({
+        title: "Option 3: All-in-One Solar + Lithium",
+        tag: ["Slower Payback", "tag-warn"],
+        gross: hybGross, sub: 0, newBill: hybBill,
+        plain: `Works off-grid during cuts, but cannot sell extra afternoon power back to BESCOM — costs much more upfront.`
+      });
+    }
+  }
+
+  document.getElementById("cards").innerHTML = options.map(o => {
+    const net = o.gross - o.sub;
+    const sav = Math.max(0, Math.round(bill - o.newBill));
+    const payback = (net > 0 && sav > 0) ? `${(net / sav).toFixed(0)} months (${(net / sav / 12).toFixed(1)} yrs)` : (net === 0 ? "0 months" : "Backup only");
+    const over = (net > budget && budget > 0) ? ` · Over ₹${budget.toLocaleString()} budget` : "";
+    return `
+      <div class="opt-card ${o.rec ? 'rec' : ''}">
+        <div>
+          <span class="tag ${o.tag[1]}">${o.tag[0]}</span>
+          <h3>${o.title}</h3>
+          <div class="price-big">₹${net.toLocaleString()}</div>
+          <div class="sub-note">${o.sub > 0 ? `₹${o.gross.toLocaleString()} − ₹${o.sub.toLocaleString()} govt subsidy` : (net > 0 ? 'Net cost incl. GST' : 'Spend nothing today')}${over}</div>
+          <div class="metric-box">
+            <div class="kv"><span>New Monthly Bill</span><strong>₹${o.newBill.toLocaleString()}/mo</strong></div>
+            <div class="kv"><span>You Save Each Month</span><strong style="color:var(--good)">₹${sav.toLocaleString()}/mo</strong></div>
+            <div class="kv"><span>Pays For Itself In</span><strong>${payback}</strong></div>
+          </div>
+        </div>
+        <div class="plain-msg">${o.plain}</div>
+      </div>`;
+  }).join("");
+}
+
+recalc();
+</script>
+</body>
+</html>

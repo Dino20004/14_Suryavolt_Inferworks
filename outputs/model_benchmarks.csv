@@ -1,0 +1,13 @@
+task,model,precision,recall,f1,roc_auc,pr_auc,mae,rmse,mape_pct
+Classification (2-Week Risk),LogisticRegression,0.3629,0.7705,0.4934,0.9016,0.4823,,,
+Classification (2-Week Risk),SVM_RBF,0.5783,0.3934,0.4683,0.906,0.4996,,,
+Classification (2-Week Risk),RandomForest,0.4755,0.5574,0.5132,0.9084,0.5269,,,
+Classification (2-Week Risk),XGBoost,0.6374,0.4754,0.5446,0.9207,0.5999,,,
+Classification (2-Week Risk),LightGBM,0.6404,0.4672,0.5403,0.9072,0.5686,,,
+Classification (2-Week Risk),MLP_NeuralNet,0.4923,0.3934,0.4374,0.8716,0.4815,,,
+Regression (Next-Week Imbalance mV),RidgeRegression,,,,,,2.224,6.107,8.22
+Regression (Next-Week Imbalance mV),SVR_RBF,,,,,,3.054,7.997,11.79
+Regression (Next-Week Imbalance mV),RandomForestReg,,,,,,1.129,5.287,3.55
+Regression (Next-Week Imbalance mV),XGBoostReg,,,,,,1.434,6.901,4.47
+Regression (Next-Week Imbalance mV),LightGBMReg,,,,,,1.536,5.733,4.64
+Regression (Next-Week Imbalance mV),MLPRegressor,,,,,,3.3,7.68,12.33
