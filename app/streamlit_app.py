@@ -12,6 +12,7 @@ import pandas as pd
 import plotly.express as px
 import pydeck as pdk
 import streamlit as st
+import streamlit.components.v1 as components
 from src.config import OUTPUT_DIR
 from src.recommendation_engine import recommend_system
 
@@ -56,14 +57,14 @@ st.markdown(
         top: 0;
         z-index: 999;
         background: #ffffff;
-        padding: 4px 6px 10px 6px;
-        margin-bottom: 10px;
+        padding: 2px 6px 8px 6px;
+        margin-bottom: 6px;
         border-bottom: 2px solid #f59e0b;
         text-align: center;
     }
     .sv-sidebar-logo img {
         width: 100%;
-        max-width: 185px;
+        max-width: 170px;
         height: auto;
         pointer-events: none;
         user-select: none;
@@ -77,8 +78,8 @@ st.markdown(
         text-align: left;
         border-radius: 8px;
         font-weight: 600;
-        font-size: 13.5px;
-        padding: 0.42rem 0.85rem;
+        font-size: 13px;
+        padding: 0.34rem 0.8rem;
         transition: all 0.15s ease;
         border: 1px solid transparent;
     }
@@ -111,8 +112,8 @@ st.markdown(
     }
 
     .sv-sidebar-bottom {
-        margin-top: 14px;
-        padding-top: 10px;
+        margin-top: 8px;
+        padding-top: 8px;
         border-top: 1px solid #e2e8f0;
     }
 
@@ -236,6 +237,7 @@ MAIN_PAGES = [
     "Who to Call This Week",
     "Where & What to Sell",
     "Customer Buying Guide",
+    "Showroom Guide",
     "Questions",
 ]
 
@@ -541,7 +543,21 @@ elif page == "Customer Buying Guide":
         )
 
 # ==============================================================================
-# PAGE 5: QUESTIONS (Visible Option Buttons 1, 2, 3, 4 — Concise Proof + Solution)
+# PAGE 5: SHOWROOM GUIDE (Interactive Standalone Showroom Advisor Embedded)
+# ==============================================================================
+elif page == "Showroom Guide":
+    html_path = os.path.join(ROOT, "showroom_advisor.html")
+    with open(html_path, "r", encoding="utf-8") as f:
+        advisor_html = f.read()
+    if LOGO_B64:
+        advisor_html = advisor_html.replace(
+            'src="assets/suryavolt_logo.png"',
+            f'src="data:image/png;base64,{LOGO_B64}"',
+        )
+    components.html(advisor_html, height=940, scrolling=True)
+
+# ==============================================================================
+# PAGE 6: QUESTIONS (Visible Option Buttons 1, 2, 3, 4 — Concise Proof + Solution)
 # ==============================================================================
 elif page == "Questions":
     # Also show visible Question 1-4 buttons across the top of the Questions page
